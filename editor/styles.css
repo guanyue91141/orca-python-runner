@@ -1,0 +1,138 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --bg: var(--orca-background, #11151c);
+  --fg: var(--orca-foreground, #dce3ed);
+  --sub: var(--orca-muted-foreground, #8d99aa);
+  --rule: var(--orca-border, #2b3240);
+  --hover: var(--orca-accent, #283141);
+  --popup: var(--orca-popover, #1a202a);
+  --sans: var(--orca-font-sans, system-ui, sans-serif);
+  --mono: var(--orca-font-mono, Consolas, monospace);
+  --blue: #79b9fc;
+  --good: #61dca4;
+  --error: #ff858b;
+  --keyword: #78b7fb;
+  --control: #c89af6;
+  --variable: #a9dafa;
+  --property: #9ed4fe;
+  --type: #5fd0ba;
+  --function: #f1d994;
+  --number: #aacb94;
+  --string: #efa982;
+  --comment: #8c9caa;
+}
+:root.light {
+  color-scheme: light;
+  --blue: #1667b2;
+  --good: #097647;
+  --error: #bf2837;
+  --keyword: #1552af;
+  --control: #8530a0;
+  --variable: #194873;
+  --property: #165a9c;
+  --type: #08736b;
+  --function: #865a0a;
+  --number: #126e51;
+  --string: #a43c24;
+  --comment: #63736b;
+}
+[hidden] { display: none !important }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 13px var(--sans) }
+button, input, textarea, select { font: inherit; color: inherit }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: transparent; border: 0; border-radius: 5px; padding: 5px 9px;
+  cursor: pointer; white-space: nowrap; color: var(--fg); min-height: 27px;
+}
+button:hover, button[aria-expanded=true] { background: var(--hover) }
+button:disabled { cursor: default; opacity: .55 }
+button:focus-visible, :is(input, textarea, select):focus, #output:focus-visible {
+  outline: 1px solid var(--orca-ring, var(--blue)); outline-offset: -1px
+}
+svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+svg.solid { fill: currentColor; stroke: none }
+.icon { width: 28px; height: 28px; padding: 0; color: color-mix(in srgb,var(--fg) 80%,var(--sub)) }
+.icon:hover { color: var(--fg) }
+.toolbar, .console-header {
+  display: flex; gap: 3px; align-items: center;
+  flex: none; padding: 0 10px 0 15px; height: 39px;
+  border-bottom: 1px solid var(--rule); user-select: none;
+}
+.document { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px }
+.py { color: var(--blue); width: 17px; height: 17px }
+#filename { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: 12px; font-weight: 500; unicode-bidi: plaintext }
+#badge, #position, #elapsed { color: var(--sub); white-space: nowrap; font-size: 11px }
+#position, #elapsed { font-variant-numeric: tabular-nums; margin: 0 9px }
+.divider { width: 1px; height: 16px; background: var(--rule); margin: 0 6px }
+#run, #stop { min-width: 62px; font-weight: 600; font-size: 12px }
+#run { color: var(--good) }
+#stop { color: var(--error) }
+#run:hover, #stop:hover { background: color-mix(in srgb,currentColor 12%,transparent) }
+#notice { padding: 8px 14px; color: var(--error); overflow-wrap: anywhere; font-size: 12px; border-bottom: 1px solid var(--rule) }
+#editor { flex: 1 1 auto; min-height: 0; overflow: hidden }
+.cm-editor { height: 100%; color: var(--fg); font-size: var(--font-size, 14px); font-weight: var(--weight, 400) }
+.cm-editor.cm-focused { outline: none }
+.cm-editor .cm-scroller { font-family: var(--code-font, var(--mono)); line-height: var(--leading, 1.6); font-variant-ligatures: var(--ligatures, none) }
+.cm-editor .cm-content { padding: 12px 0 42px; caret-color: var(--fg) }
+.cm-editor .cm-line { padding-left: 8px }
+.cm-editor .cm-gutters { background: var(--bg); border: 0; color: var(--sub); padding-left: 10px }
+.cm-editor .cm-lineNumbers .cm-gutterElement { min-width: 30px; padding-right: 8px; text-align: right }
+.cm-editor .cm-foldGutter { color: var(--sub); width: 14px }
+.cm-editor .cm-activeLine, .cm-editor .cm-activeLineGutter { background-color: color-mix(in srgb, var(--fg) 4%, transparent) }
+.cm-editor .cm-activeLineGutter { color: var(--fg) }
+.cm-editor .cm-cursor { border-left-color: var(--fg) }
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.cm-editor .cm-content ::selection { background: color-mix(in srgb, var(--blue) 28%, transparent) }
+.cm-editor .cm-matchingBracket, .cm-editor .cm-selectionMatch { background: color-mix(in srgb, var(--blue) 17%, transparent) }
+.cm-editor .cm-searchMatch { background: #d79a3155 }
+.cm-editor .cm-tooltip, .cm-editor .cm-panels { background: var(--popup); color: var(--fg); border: 1px solid var(--rule) }
+.cm-editor .cm-tooltip-autocomplete ul li[aria-selected] { color: var(--fg); background: var(--hover) }
+.cm-editor .cm-textfield, .cm-editor .cm-button { font: 12px var(--sans); background: var(--bg); color: var(--fg); border: 1px solid var(--rule); border-radius: 4px }
+.cm-editor .cm-button:hover { background: var(--hover) }
+.cm-editor .cm-foldPlaceholder { background: var(--hover); border: 0; color: var(--fg) }
+#console { display: flex; flex-direction: column; position: relative; flex: none; height: clamp(106px, var(--height, 32vh), calc(100% - 99px)); border-top: 1px solid var(--rule) }
+#console.expanded { flex: 1 1 auto; height: auto; min-height: 0 }
+body:has(#console.expanded:not([hidden])) #editor { flex: 0 }
+#sash { position: absolute; z-index: 3; top: -3px; height: 5px; width: 100%; cursor: ns-resize; touch-action: none }
+#sash:hover, #sash:focus-visible, #sash.active { background: var(--blue) }
+.expanded #sash { display: none }
+.expanded #expand { transform: rotate(180deg) }
+.console-header { height: 36px; padding-left: 17px; gap: 2px }
+.console-header .icon { width: 26px; height: 26px }
+.console-header svg { width: 15px; height: 15px }
+.heading { display: flex; height: 100%; align-items: center; position: relative; margin-right: 14px; font-weight: 600; font-size: 12px }
+.heading::after { content: ''; position: absolute; height: 2px; bottom: -1px; width: 100%; background: var(--blue) }
+.spacer { flex: 1 }
+#result { font-size: 12px; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--sub) }
+#result[data-state=done] { color: var(--good) }
+#result[data-state=running], .in { color: var(--blue) }
+#result[data-state=failed], .err { color: var(--error) }
+#output { flex: 1; min-height: 0; overflow: auto; padding: 12px 17px 16px; font: 13px/1.57 var(--code-font, var(--mono)); overflow-wrap: anywhere }
+#command, #empty { color: var(--sub) }
+#command { font-size: 12px; margin-bottom: 8px; white-space: pre-wrap; unicode-bidi: plaintext }
+#log { margin: 0; white-space: pre-wrap; font: inherit; unicode-bidi: plaintext }
+#stdin { display: flex; flex: none; align-items: center; gap: 8px; padding: 4px 11px 4px 16px; border-top: 1px solid var(--rule); color: var(--sub) }
+#line { flex: 1; min-width: 0; font-family: var(--code-font,var(--mono)); border: 0; background: transparent; padding: 5px; color: var(--fg) }
+#eof { font-size: 11px; color: var(--sub) }
+dialog { padding: 19px 20px 16px; width: min(425px, 94vw); max-height: 94vh; color: var(--fg); background: var(--popup); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 14px 50px #0003 }
+dialog::backdrop { background: #050b1544 }
+h2 { font-size: 15px; margin: 0 0 14px; font-weight: 600 }
+dialog label { display: block; margin: 14px 0 7px; font-size: 12px; font-weight: 500 }
+dialog input, dialog textarea, dialog select { display: block; padding: 8px; width: 100%; background: var(--bg); border: 1px solid var(--rule); border-radius: 5px; resize: vertical }
+dialog input, dialog textarea { font: 12px/1.5 var(--mono) }
+p { margin: 7px 0; color: var(--sub); font-size: 12px; line-height: 1.55 }
+.buttons { display: flex; justify-content: flex-end; gap: 7px; margin-top: 18px }
+.buttons button { padding: 6px 14px }
+button.primary { background: var(--orca-primary, var(--blue)); color: var(--orca-primary-foreground, var(--bg)) }
+button.primary:hover { filter: brightness(.94) }
+#choices { display: flex; flex-direction: column; gap: 3px; max-height: 48vh; overflow: auto }
+#choices button { justify-content: flex-start; text-align: left; font-family: var(--mono); white-space: normal; overflow-wrap: anywhere }
+@media (max-width: 550px) { #position { display:none } .document { gap:5px } }
+@media (max-width: 380px) {
+  #run span, #stop span, #badge, #elapsed { display: none }
+  #run, #stop { min-width: 28px; padding: 4px }
+  .toolbar, .console-header { padding-left: 7px; padding-right: 5px }
+  .heading { margin-right: 7px }
+}

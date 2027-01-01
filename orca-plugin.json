@@ -1,0 +1,72 @@
+{
+  "manifestVersion": 2,
+  "id": "python-runner",
+  "name": "Python Runner",
+  "version": "1.0.0",
+  "description": "Run the current .py file with the top-right play button or Ctrl+F5. Python highlighting, live output, stdin and Stop in the same tab. 在编辑器右上角一键运行当前 Python 脚本。",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Python Runner with a green Run button and a Python script printing its own file name."
+  },
+  "screenshots": [
+    {
+      "path": "assets/dark.png",
+      "alt": "Python Runner in Orca, showing the top-right Run button and the output of weekly_report.py.",
+      "caption": "Run a Python script in the editor and see its output, exit code and elapsed time.",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/light.png",
+      "alt": "Python highlighting and a completed run in the light theme, with the output below the editor.",
+      "caption": "在编辑器中直接运行当前 Python 脚本，查看输出、退出码和用时。",
+      "theme": "light"
+    }
+  ],
+  "author": { "name": "guanyue91141", "url": "https://github.com/guanyue91141" },
+  "repository": "https://github.com/guanyue91141/orca-python-runner",
+  "engines": {
+    "orca": ">=1.4.329"
+  },
+  "execution": "trusted-worker",
+  "main": "worker/main.ts",
+  "pluginApi": 1,
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "settings:own" }
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "python-runner",
+        "title": "Python Runner",
+        "extensions": [
+          ".py"
+        ],
+        "entry": "editor/index.html",
+        "frame": "isolated",
+        "priority": "default",
+        "contentKind": "text"
+      }
+    ],
+    "settings": [
+      {
+        "key": "interpreter",
+        "title": "Python interpreter · Python 解释器",
+        "type": "string",
+        "default": "",
+        "maxLength": 2048,
+        "description": "Absolute path to Python, without arguments. Leave empty to use PATH. 填写解释器绝对路径，留空使用 PATH。"
+      },
+      {
+        "key": "cwd",
+        "title": "Working directory · 工作目录",
+        "type": "string",
+        "enum": ["workspace", "script"],
+        "enumLabels": ["Workspace · 工作区", "Script directory · 脚本目录"],
+        "default": "workspace"
+      }
+    ]
+  }
+}

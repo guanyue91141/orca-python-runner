@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#162943"/><stop offset=".65" stop-color="#101d30"/><stop offset="1" stop-color="#102a32"/>
+    </linearGradient>
+    <linearGradient id="green" x2="1" y2=".5">
+      <stop stop-color="#a3fbd3"/><stop offset="1" stop-color="#52dfa5"/>
+    </linearGradient>
+    <pattern id="dots" width="38" height="38" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="1.8" fill="#adcdf3" opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#back)"/>
+  <rect width="1600" height="1000" fill="url(#dots)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g transform="translate(123 114)">
+      <path fill="none" stroke-linecap="round" stroke-width="11" stroke="#73baff" d="M0 6h36M0 28h23"/>
+      <path fill="none" stroke-linecap="round" stroke-width="11" stroke="#ffd56f" d="M0 50h23M0 72h36"/>
+      <path d="M51 14q0-9 8-4l42 24q9 5 0 10L59 68q-8 5-8-4Z" fill="url(#green)"/>
+    </g>
+    <text x="262" y="190" font-weight="700" font-size="108" letter-spacing="-4" fill="#f5f9ff">Python Runner</text>
+    <text x="120" y="277" font-size="46" fill="#bacde3">Run the current <tspan font-family="Consolas, monospace" fill="#a3fbd3">.py</tspan> file in one click</text>
+    <rect x="118" y="353" width="1364" height="557" rx="28" fill="#030918" opacity=".28"/>
+    <rect x="118" y="339" width="1364" height="557" rx="28" fill="#0e1623" stroke="#41556e" stroke-width="3"/>
+    <path d="M119 445H1481M119 730H1481" fill="none" stroke="#2c3b50" stroke-width="3"/>
+    <path d="M165 372h22l12 12v27h-34zM186 373v12h12m-21 6-5 5 5 5m9-10 5 5-5 5" fill="none" stroke="#83bafa" stroke-width="3" stroke-linejoin="round"/>
+    <text x="222" y="404" font-size="36" font-weight="600" fill="#daeaff">welcome.py</text>
+    <rect x="1238" y="359" width="199" height="67" rx="15" fill="#173d37"/>
+    <path fill="url(#green)" d="M1280 376q0-6 6-3l27 16q6 3 0 7l-27 16q-6 3-6-3Z"/>
+    <text x="1331" y="406" fill="#82efbd" font-weight="700" font-size="40">Run</text>
+    <g font-family="Consolas, monospace" font-size="44">
+      <g fill="#607693" font-size="33" text-anchor="end"><text x="207" y="533">1</text><text x="207" y="599">2</text><text x="207" y="665">3</text></g>
+      <text x="268" y="533" fill="#c6dcff"><tspan fill="#ceabfe">from</tspan> pathlib <tspan fill="#ceabfe">import</tspan> Path</text>
+      <text x="268" y="599" fill="#c6dcff">name = <tspan fill="#8de3d1">Path</tspan>(__file__).name</text>
+      <text x="268" y="665" fill="#ffce84">print<tspan fill="#cedaf3">(</tspan><tspan fill="#f3a77f">f"Hello from </tspan><tspan fill="#9dcaff">{name}</tspan><tspan fill="#f3a77f">!"</tspan><tspan fill="#cedaf3">)</tspan></text>
+    </g>
+    <path d="M171 731h122" stroke="#7bb7ff" stroke-width="5"/>
+    <text x="171" y="792" font-size="33" fill="#c5d6ea" font-weight="600">Output</text>
+    <text x="339" y="792" font-size="30" fill="#73e6b1">Exit 0</text>
+    <text x="171" y="853" font-family="Consolas, monospace" font-size="40" fill="#e1ecfb">Hello from welcome.py!</text>
+  </g>
+</svg>
