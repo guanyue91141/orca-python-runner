@@ -1,9 +1,9 @@
 {
   "name": "orca-python-runner",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "private": true,
-  "license": "MIT",
+  "license": "LicenseRef-MITNC-1.0",
   "description": "Run the Python file in the current Orca editor.",
   "scripts": {
     "build": "node tools/build.mjs",

@@ -18,7 +18,7 @@
 也可以直接从 GitHub 安装。Orca 会列出权限并给出本次安装的确认命令。
 
 ```sh
-orca plugin install guanyue91141/orca-python-runner@v1.1.0
+orca plugin install guanyue91141/orca-python-runner@v1.1.1
 ```
 
 ## 选择 Python 环境
@@ -38,6 +38,12 @@ orca plugin install guanyue91141/orca-python-runner@v1.1.0
 - 查找最多处理 50,000 个目录项、3,500 个目录、5,000 个脚本，约 4 秒。没有匹配时，以工作区根目录下的虚拟文件名 `__orca_buffer__.py` 运行，并在输出区提示。依赖真实文件路径、子进程重新导入或源码编码声明时，先保存脚本。
 - 仅支持本地工作区，单份源代码上限 400 KiB，每个标签页同时运行一个脚本，全局最多八个。输出保留最近约 256K 字符或 1,200 个分块。输入和输出使用 UTF-8 文本管道，需要交互终端的程序请使用终端。
 - 运行前确认脚本及依赖来源。插件的 Node 工作进程和 Python 脚本拥有当前系统用户的权限。插件申请 `workspace:read` 用于定位工作区，`settings:own` 用于保存运行选项。插件自身不上传代码，不包含遥测，打开文件不会自动运行脚本。
+
+## 许可证
+
+自 v1.1.1 起，Python Runner 的原创部分采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。该许可证第 2 节列明了排除的主体和使用限制。分发副本或衍生作品时请保留许可声明及排除条款。
+
+[v1.0.0](https://github.com/guanyue91141/orca-python-runner/blob/v1.0.0/LICENSE) 和 [v1.1.0](https://github.com/guanyue91141/orca-python-runner/blob/v1.1.0/LICENSE) 保留各自发布时的 MIT 许可。[第三方组件](THIRD_PARTY.md) 沿用各自的许可证。
 
 ## English
 
@@ -81,4 +87,6 @@ orca plugin check ./test-results/plugin --json
 
 The staging directory omits developer dependencies. Run `orca plugin dev load ./test-results/plugin --json` to test it after reviewing the requested access. Run `orca plugin dev unload ./test-results/plugin --json` before switching to a published copy.
 
-[MIT](LICENSE) · [Third-party licenses](THIRD_PARTY.md)
+## License
+
+Starting with v1.1.1, original work in Python Runner is licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE), identified as `LicenseRef-MITNC-1.0`. See Section 2 for the excluded parties and restrictions. Keep the license notice and exclusions when redistributing copies and derivatives. Versions 1.0.0 and 1.1.0 retain their MIT licenses. [Third-party components](THIRD_PARTY.md) retain their own licenses.

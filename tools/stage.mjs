@@ -3,6 +3,6 @@
 import { cp, mkdir } from 'node:fs/promises'
 const root = 'test-results/plugin'
 await mkdir(root, {recursive: true})
-for (const item of ['orca-plugin.json', 'editor', 'shared', 'worker', 'assets', 'THIRD_PARTY.md']) {
+for (const item of ['orca-plugin.json', 'editor', 'shared', 'worker', 'assets', 'LICENSE', 'THIRD_PARTY.md']) {
   await cp(item, root + '/' + item, { recursive: true })
 }
