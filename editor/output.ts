@@ -125,7 +125,7 @@ export function outputPane(resize: (height: number) => void, setVisible: (visibl
     sash.classList.add('active')
   }
   sash.onpointermove = event => {
-    if (sash.hasPointerCapture(event.pointerId)) resize(innerHeight - event.clientY)
+    if (sash.hasPointerCapture(event.pointerId)) resize(pane.getBoundingClientRect().bottom - event.clientY)
   }
   sash.onlostpointercapture = () => sash.classList.remove('active')
   sash.onkeydown = event => {

@@ -2,25 +2,25 @@
   "manifestVersion": 2,
   "id": "python-runner",
   "name": "Python Runner",
-  "version": "1.0.0",
-  "description": "Run the current .py file with the top-right play button or Ctrl+F5. Python highlighting, live output, stdin and Stop in the same tab. 在编辑器右上角一键运行当前 Python 脚本。",
+  "version": "1.1.0",
+  "description": "Run the current .py file with ▶ or Ctrl+F5. Choose a Python interpreter per workspace in the status bar. Live output, input and Stop. 右上角运行 Python，右下角切换环境。",
   "license": "MIT",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
-    "alt": "Python Runner with a green Run button and a Python script printing its own file name."
+    "alt": "Python Runner with a green Run button, the Python interpreter selector and a script printing its file name."
   },
   "screenshots": [
     {
       "path": "assets/dark.png",
       "alt": "Python Runner in Orca, showing the top-right Run button and the output of weekly_report.py.",
-      "caption": "Run a Python script in the editor and see its output, exit code and elapsed time.",
+      "caption": "Choose an interpreter at the bottom right. Run the current script with the play button at the top right.",
       "theme": "dark"
     },
     {
       "path": "assets/light.png",
       "alt": "Python highlighting and a completed run in the light theme, with the output below the editor.",
-      "caption": "在编辑器中直接运行当前 Python 脚本，查看输出、退出码和用时。",
+      "caption": "右下角切换 Python 环境，右上角直接运行当前脚本，查看输出、退出码和用时。",
       "theme": "light"
     }
   ],
@@ -53,11 +53,11 @@
     "settings": [
       {
         "key": "interpreter",
-        "title": "Python interpreter · Python 解释器",
+        "title": "Default Python interpreter · 默认 Python 解释器",
         "type": "string",
         "default": "",
         "maxLength": 2048,
-        "description": "Absolute path to Python, without arguments. Leave empty to use PATH. 填写解释器绝对路径，留空使用 PATH。"
+        "description": "Absolute path to Python, or leave empty for PATH. Workspace picks take priority. 填写解释器绝对路径，留空使用 PATH。右下角的工作区选择优先。"
       },
       {
         "key": "cwd",

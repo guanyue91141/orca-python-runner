@@ -132,7 +132,7 @@ export async function locate(root: string, request: StartRequest, signal: AbortS
   return { file: null, digest: null, saved: false }
 }
 
-type Interpreter = { path: string; flags: string[] }
+export type Interpreter = { path: string; flags: string[] }
 const win = process.platform === 'win32'
 
 async function executable(file: string) {
@@ -144,22 +144,33 @@ async function executable(file: string) {
   }
 }
 
+export function localAbsolute(file: string) {
+  return path.isAbsolute(file) && !/^(?:\\\\|\/\/)/.test(file) &&
+    (!win || /^[a-z]:[\\/]/i.test(file)) && !/[\0\r\n]/.test(file)
+}
+
+export function pathDirectories(env: NodeJS.ProcessEnv) {
+  const dirs = (env.PATH ?? '').split(path.delimiter).map(d => d.replace(/^"|"$/g, ''))
+  if (!win) dirs.push('/opt/homebrew/bin', '/usr/local/bin', '/usr/bin')
+  return [...new Set(dirs.filter(d => localAbsolute(d) &&
+    !(win && /[\\/]Microsoft[\\/]WindowsApps[\\/]?$/i.test(d))))]
+}
+export const pythonNames = win ? ['python.exe', 'python3.exe', 'py.exe'] : ['python3', 'python']
+
 /** PATH only, no implicit search in the script directory and no shell expansion. */
 export async function pythonPath(value: unknown, env = process.env): Promise<Interpreter | Failure> {
   const configured = typeof value === 'string' ? value.trim() : ''
   if (configured) {
-    if (!path.isAbsolute(configured) || /^(?:\\\\|\/\/)/.test(configured) ||
+    if (!localAbsolute(configured) || configured.length > 2048 ||
         !/^(?:python(?:w)?|pypy|py)(?:\d+(?:\.\d+)*)?(?:\.exe)?$/i.test(path.basename(configured)) ||
         (win && !/\.exe$/i.test(configured)) || !await executable(configured)) {
       return { error: 'interpreter', detail: configured }
     }
     return { path: configured, flags: /^py\.exe$/i.test(path.basename(configured)) ? ['-3'] : [] }
   }
-  const dirs = (env.PATH ?? '').split(path.delimiter).map(d => d.replace(/^"|"$/g, ''))
-  if (!win) dirs.push('/opt/homebrew/bin', '/usr/local/bin', '/usr/bin')
-  for (const name of win ? ['python.exe', 'python3.exe', 'py.exe'] : ['python3', 'python']) {
-    for (const dir of new Set(dirs)) {
-      if (!path.isAbsolute(dir) || /^(?:\\\\|\/\/)/.test(dir)) continue
+  const dirs = pathDirectories(env)
+  for (const name of pythonNames) {
+    for (const dir of dirs) {
       const candidate = path.join(dir, name)
       if (await executable(candidate)) return { path: candidate, flags: name === 'py.exe' ? ['-3'] : [] }
     }

@@ -4,6 +4,7 @@ import { maxSourceBytes, validArgs, validTab } from '../shared/protocol.ts'
 import type { RunRef, StartRequest, StartResult } from '../shared/protocol.ts'
 import { localWorkspace, locate, normalize, pythonPath, unchanged, workspaceKey } from './files.ts'
 import { Job } from './process.ts'
+import { configuredPath, describe, environments, processEnvironment, selectEnvironment } from './environments.ts'
 
 const jobs = new Map<string, Job>()
 const starting = new Set<string>()
@@ -39,16 +40,17 @@ async function run(orca: OrcaWorkerApi, request: StartRequest, signal: AbortSign
     if ('error' in location) return location
     const { root } = location
     const settings = await orca.settings.get()
-    const python = await pythonPath(settings.interpreter)
+    const python = await pythonPath(configuredPath(settings, workspace))
     if ('error' in python) return python
     const target = await locate(root, request, signal)
     if ('choices' in target || 'error' in target) return target
+    const env = processEnvironment(await describe(root, python.path))
     if (await workspaceKey(orca) !== workspace) return { error: 'moved' }
     if (target.file !== null && !await unchanged(root, target)) return { error: 'missing' }
     signal.throwIfAborted()
     const { file, saved } = target
     const cwd = settings.cwd === 'script' && file ? path.dirname(file) : root
-    const job = new Job({ python: python.path, flags: python.flags, root, cwd, file, digest: target.digest,
+    const job = new Job({ python: python.path, flags: python.flags, env, root, cwd, file, digest: target.digest,
       source: normalize(source), saved, args })
     jobs.set(tab, job)
     return job.snapshot(0)
@@ -61,6 +63,8 @@ async function run(orca: OrcaWorkerApi, request: StartRequest, signal: AbortSign
 
 export default function activate(orca: OrcaWorkerApi) {
   orca.panels.handle('python.context', () => workspaceKey(orca))
+  orca.panels.handle('python.environments', (request, { signal }) => environments(orca, request, signal))
+  orca.panels.handle('python.select', (request, { signal }) => selectEnvironment(orca, request, signal))
   orca.panels.handle('python.run', (request, { signal }) => run(orca, request, signal))
   orca.panels.handle('python.resume', ({ tab }) => {
     prune()

@@ -3,10 +3,12 @@
 import { chromium } from 'playwright-core'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
+import { execFileSync } from 'node:child_process'
 import activate, { deactivate } from '../worker/main.ts'
+import { pythonPath } from '../worker/files.ts'
 
 const root = await mkdtemp(path.join(tmpdir(), 'orca-python-ui-'))
 const app = 'https://runner.invalid/'
@@ -27,7 +29,7 @@ try {
       throw Error(name)
     } },
     panels: { handle(method, handler) { handlers.set(method, handler) } },
-    settings: { async get() { return prefs } }
+    settings: { async get() { return prefs }, async set(key, value) { prefs[key] = value } }
   })
   const js = await build({ entryPoints: ['editor/main.ts'], format: 'esm', bundle: true, write: false })
   const resources = new Map([
@@ -127,7 +129,59 @@ try {
   assert.equal(called.filter(n => n === 'python.run').length, 4)
   console.log('PASS reopening a running tab reattaches without restarting, then Stop')
 
+  const env = page.locator('#environment')
+  const picker = page.locator('#environments')
+  const filter = page.locator('#env-filter')
+  const box = await env.boundingBox()
+  assert.ok(box && box.y > 648 && box.x + box.width > 1000)
+  const base = await pythonPath(prefs.interpreter)
+  const project = path.join(await realpath(root), '.venv')
+  execFileSync(base.path, [...base.flags, '-m', 'venv', '--without-pip', project], { windowsHide: true, timeout: 20000 })
+  const executable = path.join(project, ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']))
+  await env.click()
+  const option = page.locator('#env-list [role=option]').filter({hasText: '.venv'})
+  await option.first().waitFor()
+  await filter.fill('.venv')
+  await filter.press('Enter')
+  await picker.waitFor({state: 'hidden'})
+  assert.match(await env.innerText(), /\.venv/)
+  await type('import sys\nprint("chosen", sys.executable)')
+  await run.click()
+  await hasOutput('chosen')
+  await ready()
+  assert.ok((await log()).includes(executable), await log())
+  await page.reload()
+  await ready()
+  await page.waitForFunction(() => document.querySelector('#env-name').textContent.includes('.venv'))
+  console.log('PASS bottom-right selection, filter and Enter, real virtualenv run, reload retains selection')
+
+  await env.click()
+  await page.locator('#env-refresh').click()
+  await page.locator('#env-list [aria-selected=true]').waitFor()
+  await filter.fill('zz_no_match_zz')
+  assert.equal(await page.locator('#env-list button').count(), 0)
+  await page.locator('#env-manual').click()
+  await filter.fill('missing python')
+  await filter.press('Enter')
+  await page.locator('#env-message.err').waitFor()
+  assert.ok(await picker.isVisible())
+  await filter.fill('"' + base.path + '"')
+  await page.locator('#env-apply').click()
+  await picker.waitFor({ state: 'hidden' })
+  assert.ok((await env.getAttribute('title')).includes(base.path))
+  await env.click()
+  await page.locator('#env-default:enabled').click()
+  await picker.waitFor({ state: 'hidden' })
+  assert.equal(Object.entries(prefs).find(([k]) => k.startsWith('pythonEnv.'))[1], '')
+  console.log('PASS refresh, no matches, invalid path, quoted manual path and reset to default')
+
   await page.setViewportSize({ width: 320, height: 480 })
+  await env.click()
+  await option.first().waitFor()
+  assert.ok(await picker.evaluate(e => e.scrollWidth <= e.clientWidth && e.getBoundingClientRect().bottom <= innerHeight))
+  await filter.press('ArrowDown')
+  await filter.press('Escape')
+  await picker.waitFor({ state: 'hidden' })
   await type('print("small screen")')
   await run.click()
   await hasOutput('small screen')

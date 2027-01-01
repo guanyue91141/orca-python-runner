@@ -66,6 +66,7 @@ export class Output {
 export type Launch = {
   python: string
   flags: string[]
+  env: NodeJS.ProcessEnv
   root: string
   cwd: string
   file: string | null
@@ -101,7 +102,7 @@ export class Job {
     this.child = spawn(python, argv, {
       cwd, shell: false, windowsHide: true, detached: process.platform !== 'win32',
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+      env: { ...launch.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
     })
     const child = this.child
     child.stdout.setEncoding('utf8').on('data', text => this.append('out', text))

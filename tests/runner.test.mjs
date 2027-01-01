@@ -2,13 +2,15 @@ import { test, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, realpath } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import activate, { deactivate } from '../worker/main.ts'
 import { locate, pythonPath } from '../worker/files.ts'
 import { Output } from '../worker/process.ts'
-import { maxSourceBytes } from '../shared/protocol.ts'
+import { environmentKey, maxSourceBytes } from '../shared/protocol.ts'
+import { discover, processEnvironment } from '../worker/environments.ts'
 
 const temporary = []
 async function sandbox() {
@@ -28,7 +30,8 @@ function setup(root, overrides = {}) {
     if (method === 'workspace.list') return { workspaces: [row] }
     throw new Error('Unexpected call ' + method)
   }}
-  activate({ host, settings: { get: async () => settings }, panels: { handle: (k, fn) => handlers.set(k, fn) } })
+  activate({ host, settings: { get: async () => settings, set: async (k, v) => { settings[k] = v } },
+    panels: { handle: (k, fn) => handlers.set(k, fn) } })
   const tab = key()
   const send = async (method, input = {}) =>
     handlers.get('python.' + method)({ tab, ...input }, { signal: AbortSignal.timeout(10000) })
@@ -225,4 +228,92 @@ test('Python syntax errors are returned on stderr without retrying the program',
   assert.match(output, /SyntaxError/)
   await delay(10)
   assert.ok((await send('resume')).chunks.some(c => c.kind === 'err'))
+})
+
+const win = process.platform === 'win32'
+const executable = win ? 'python.exe' : 'python'
+const envBin = win ? 'Scripts' : 'bin'
+
+test('environment list detects project venv, named venv and registered Conda by metadata without executing them', async () => {
+  const root = await sandbox()
+  const home = await sandbox()
+  const prefix = path.join(home, 'my envs', 'science')
+  const meta = path.join(prefix, 'conda-meta')
+  await mkdir(meta, { recursive: true })
+  await mkdir(path.join(home, '.conda'))
+  await writeFile(path.join(home, '.conda', 'environments.txt'), prefix + '\nrelative\n' + prefix)
+  await writeFile(path.join(meta, 'python-3.11.8-build_0.json'), '{}')
+  const condaBin = win ? prefix : path.join(prefix, 'bin')
+  await mkdir(condaBin, { recursive: true })
+  await writeFile(path.join(condaBin, executable), 'invalid stub', { mode: 0o755 })
+  const envs = ['.venv', '虚拟环境']
+  for (const name of envs) {
+    const folder = path.join(root, name)
+    await mkdir(path.join(folder, envBin), { recursive: true })
+    await writeFile(path.join(folder, 'pyvenv.cfg'), 'version_info = 3.13.2.final.0\n')
+    await writeFile(path.join(folder, envBin, executable), 'invalid stub', { mode: 0o755 })
+  }
+  const options = await discover(root, signal, { PATH: condaBin, CONDA_PREFIX: prefix }, home)
+  assert.deepEqual(options.filter(row => row.project).map(row => row.name), envs)
+  assert.ok(options.slice(0, 2).every(row => row.kind === 'venv' && row.version === '3.13.2'))
+  const conda = options.filter(row => row.kind === 'conda' && row.name === 'science')
+  assert.equal(conda.length, 1)
+  assert.equal(conda[0].version, '3.11.8')
+  const env = processEnvironment(conda[0], { PATH: condaBin, PYTHONHOME: home, VIRTUAL_ENV: 'old' })
+  assert.equal(env.CONDA_PREFIX, prefix)
+  assert.equal(env.CONDA_DEFAULT_ENV, 'science')
+  assert.ok(!env.VIRTUAL_ENV && !env.PYTHONHOME)
+})
+
+test('choosing a real virtualenv sets sys.executable, the environment and child PATH for that workspace only', async () => {
+  const root = await realpath(await sandbox())
+  const prefix = path.join(root, '.venv')
+  const base = await pythonPath(process.env.TEST_PYTHON)
+  assert.ok(base.path)
+  execFileSync(base.path, [...base.flags, '-m', 'venv', '--without-pip', prefix], { windowsHide: true, timeout: 20000 })
+  const selected = path.join(prefix, envBin, executable)
+  const { run, send, until, settings, host } = setup(root)
+  const workspace = await send('context')
+  const listed = await send('environments', { workspace, list: true })
+  assert.equal(listed.options[0].path, selected)
+  assert.equal(listed.options[0].kind, 'venv')
+  const saved = await send('select', { workspace, path: '"' + selected + '"' })
+  assert.equal(saved.current.path, selected)
+  assert.equal(saved.selected, selected)
+  const { output, state } = await until(await run('import os,sys,shutil,json\nprint(json.dumps([sys.executable,sys.prefix,os.getenv("VIRTUAL_ENV"),shutil.which("python")]))'))
+  assert.equal(state.exit, 0, output)
+  const actual = JSON.parse(output)
+  assert.deepEqual(actual.slice(0, 3), [selected, prefix, prefix])
+  assert.equal(path.relative(selected, actual[3]), '')
+  assert.equal(settings[environmentKey(workspace)], selected)
+  const call = host.call
+  host.call = async name => name === 'workspace.list' ?
+    { workspaces: [{ id: 'other', path: root, hostId: 'local' }] } : { workspaceId: 'other' }
+  const other = await send('context')
+  const after = await send('environments', { workspace: other, list: false })
+  assert.equal(after.selected, '')
+  assert.equal(after.current.path, base.path)
+  assert.equal((await send('select', { workspace, path: '' })).error, 'moved')
+  host.call = call
+  assert.equal((await send('environments', { workspace, list: false })).current.path, selected)
+  const reset = await send('select', { workspace, path: '' })
+  assert.equal(reset.selected, '')
+  assert.equal(reset.current.path, base.path)
+})
+
+test('a missing or invalid interpreter never silently falls back, remote workspaces cannot change local choices', async () => {
+  const root = await sandbox()
+  const { run, send, settings } = setup(root)
+  const workspace = await send('context')
+  const gone = path.join(root, 'deleted', executable)
+  settings[environmentKey(workspace)] = gone
+  assert.equal((await send('environments', { workspace, list: false })).current, null)
+  for (const file of [gone, 'python -m', '../python', '//server/python.exe', 'nul\0python']) {
+    assert.equal((await send('select', { workspace, path: file })).error, 'interpreter')
+  }
+  assert.equal(settings[environmentKey(workspace)], gone)
+  assert.equal((await run('print("wrong interpreter")')).error, 'interpreter')
+  const remote = setup(root, { hostId: 'ssh:other' })
+  assert.equal((await remote.send('environments', { workspace, list: true })).error, 'remote')
+  assert.equal((await remote.send('select', { workspace, path: '' })).error, 'remote')
 })

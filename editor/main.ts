@@ -3,6 +3,7 @@ import { createPythonEditor } from './codemirror.js'
 import { displayText, diskText, snapshot, start } from './sync.ts'
 import { t, zh, localize } from './labels.ts'
 import { el, notice, outputPane, reason } from './output.ts'
+import { environmentPicker } from './environments.ts'
 import { maxSourceBytes, validArgs, validTab } from '../shared/protocol.ts'
 import type { FileHint, RunRef, RunState, StartRequest } from '../shared/protocol.ts'
 
@@ -36,7 +37,7 @@ async function openEditor() {
   const python = el<HTMLInputElement>('python'), cwd = el<HTMLSelectElement>('cwd')
   const args = el<HTMLTextAreaElement>('args')
   const resize = (height: number) => {
-    view.height = Math.max(106, Math.min(innerHeight - 100, height))
+    view.height = Math.max(106, Math.min(innerHeight - 125, height))
     el('console').style.setProperty('--height', view.height + 'px')
     persist()
   }
@@ -77,6 +78,7 @@ async function openEditor() {
   orca.on('editor.typography.changed', typography)
   void orca.host.call('editor.readTypography').then(typography).catch(() => {})
   const workspace = orca.plugin.request('python.context').catch(() => null)
+  const environments = environmentPicker(workspace, () => editor.focus())
 
   function buttons() {
     run.hidden = !!active
@@ -84,6 +86,7 @@ async function openEditor() {
     stop.hidden = !active
     stop.disabled = !active
     el<HTMLButtonElement>('settings').disabled = pending || !!active
+    environments.button.disabled = pending || !!active
   }
   function display(state: RunState) {
     active = state.running || state.more ? { tab: view.tab, id: state.id } : undefined
@@ -190,7 +193,7 @@ async function openEditor() {
     if (event.ctrlKey && event.key === 'd') { event.preventDefault(); void input(null) }
   }
   document.addEventListener('keydown', event => {
-    if (settings.open || chooser.open || event.isComposing || event.repeat) return
+    if (settings.open || chooser.open || environments.panel.open || event.isComposing || event.repeat) return
     const launch = (event.key === 'F5' && event.ctrlKey && !event.shiftKey) ||
       (event.key === 'Enter' && event.metaKey)
     const cancel = event.key === 'F5' && event.shiftKey
@@ -224,6 +227,7 @@ async function openEditor() {
     try {
       await orca.settings.set('interpreter', python.value.trim())
       await orca.settings.set('cwd', cwd.value)
+      void environments.refresh()
       view.args = args.value
       persist()
       notice()

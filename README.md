@@ -1,6 +1,6 @@
 # Python Runner for Orca
 
-在 Orca 编辑器右上角点击 **▶ 运行**，直接执行当前 `.py` 文件。输出、报错、输入框和停止按钮都在同一个标签页里。
+右下角选择 Python 环境，右上角点击 **▶ 运行**，执行当前 `.py` 文件。输出、报错、输入框和停止按钮都在同一个标签页里。
 
 [插件市场](https://orca.dev/plugins/guanyue91141/orca-python-runner) · [English](#english) · [示例脚本](examples/weekly_report.py)
 
@@ -11,16 +11,24 @@
 1. 准备 Orca 桌面版 1.4.329 或更新版本，以及本机 Python 3。建议使用 Python 3.10 或更新版本。
 2. 在 **设置 → 插件** 的社区市场搜索 **Python Runner**，确认发布者为 `guanyue91141`。查看权限并安装。
 3. 在本地工作区打开 `.py` 文件。若文件已在 Source 中打开，点击视图切换器里的 **Python Runner**。
-4. 点击右上角 **▶ 运行**，或在编辑区按 **Ctrl+F5**。macOS 也可按 **⌘ Enter**。
-5. 遇到 `input()`，在下方输入框填写内容并回车。**Ctrl+D** 或 **EOF** 会结束输入。点击 **■ 停止** 或按 **Shift+F5** 中断当前脚本。
+4. 点击右下角的 Python 环境名，选择当前工作区使用的解释器。直接运行会沿用默认设置。
+5. 点击右上角 **▶ 运行**，或在编辑区按 **Ctrl+F5**。macOS 也可按 **⌘ Enter**。
+6. 遇到 `input()`，在下方输入框填写内容并回车。**Ctrl+D** 或 **EOF** 会结束输入。点击 **■ 停止** 或按 **Shift+F5** 中断当前脚本。
 
 也可以直接从 GitHub 安装。Orca 会列出权限并给出本次安装的确认命令。
 
 ```sh
-orca plugin install guanyue91141/orca-python-runner@v1.0.0
+orca plugin install guanyue91141/orca-python-runner@v1.1.0
 ```
 
-**运行设置** 在 ▶ 左边。解释器留空时从 PATH 查找 Python。要使用虚拟环境，填入解释器的绝对路径，例如 `D:\project\.venv\Scripts\python.exe` 或 `/home/me/project/.venv/bin/python`。解释器和工作目录选项对全部工作区生效。脚本参数只保留在当前标签页，每行一个，空格无需加引号。
+## 选择 Python 环境
+
+点击右下角的环境名，例如 **Python 3.12.12 (.venv)**。列表会优先显示工作区里的虚拟环境，也会查找 PATH、常见的 Conda、uv、pyenv 和系统安装位置。按名称、版本或路径搜索，点击一项或用方向键和回车选择。新建环境后可点击刷新。
+
+- **输入解释器路径** 可以直接粘贴绝对路径，例如 `D:\project\.venv\Scripts\python.exe` 或 `/home/me/project/.venv/bin/python`。
+- 选择会保存在当前工作区，供其中所有 Python 标签页使用。点击 **使用默认设置** 恢复全局默认解释器。若选中的解释器已删除，请重新选择。
+- **运行设置** 在 ▶ 左边。默认解释器留空时从 PATH 查找 Python。工作目录选项对全部工作区生效。脚本参数只保留在当前标签页，每行一个，空格无需加引号。
+- 查找环境只读取目录、路径和版本元数据。能识别版本时会显示版本号。请选用可信的解释器。点击运行后插件直接启动选中的可执行文件，调整子进程的 PATH 和虚拟环境变量，不执行激活脚本。
 
 ## 文件与权限
 
@@ -43,9 +51,12 @@ Install **Python Runner** by **guanyue91141** from the [community directory](htt
 | Stop | Shift+F5 |
 | Send a line to Python | Enter in the input field |
 | Close stdin | Ctrl+D or EOF |
-| Choose an interpreter, working directory and arguments | Sliders next to Run |
+| Select an interpreter for this workspace | Python environment in the bottom-right status bar |
+| Default interpreter, working directory and arguments | Sliders next to Run |
 
-Leave the interpreter blank to use PATH, or specify an absolute Python executable path. Interpreter and working directory preferences apply to all workspaces. Arguments belong to the current tab, one per line, with spaces preserved.
+**Environments.** Click the interpreter in the bottom-right corner and filter by name, version or path. Use the arrows and Enter or click an entry. Discovery checks project virtual environments, PATH, and common Conda, uv, pyenv and system locations. It reads local metadata without starting candidate programs. Refresh the list or enter an absolute Python executable path if needed. Choose trusted environments. Each workspace remembers its selection across tabs. **Use default** clears the workspace choice. A missing selection requires you to pick again. Runs use the executable directly and adjust the child PATH and environment variables without sourcing activation scripts.
+
+The global default uses PATH when left blank. The working directory preference applies to all workspaces. Arguments belong to the current tab, one per line, with spaces preserved.
 
 **How paths work.** Orca provides editor text without a file path. On Run, the worker matches the document against local Python files, skipping symlinks and common dependency and build directories. Choose a path if multiple files match. A saved match runs directly. Edits run from memory with the matched filename and import directory. With no match, the pane reports a virtual `__orca_buffer__.py` in the workspace root. Save first if the script reopens its source or starts multiprocessing workers. Runs accept up to 400 KiB of source. Output is a bounded UTF-8 stream, with line input instead of a PTY.
 

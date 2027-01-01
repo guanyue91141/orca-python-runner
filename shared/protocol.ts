@@ -36,9 +36,26 @@ export type Failure = {
 }
 export type StartResult = RunState | Failure | { choices: string[] }
 
+export type Environment = {
+  path: string
+  name: string
+  version: string
+  kind: 'venv' | 'conda' | 'system' | 'uv' | 'pyenv' | 'launcher'
+  project: boolean
+}
+export type EnvironmentState = {
+  selected: string
+  current: Environment | null
+  fallback: string
+  options: Environment[]
+}
+export const environmentKey = (workspace: string) => 'pythonEnv.' + workspace.slice(0, 32)
+
 declare module 'orca' {
   interface PluginRequests {
     'python.context': { output: string | null }
+    'python.environments': { input: { workspace: string; list: boolean }; output: EnvironmentState | Failure }
+    'python.select': { input: { workspace: string; path: string }; output: EnvironmentState | Failure }
     'python.run': { input: StartRequest; output: StartResult }
     'python.resume': { input: { tab: string }; output: RunState | null }
     'python.read': { input: RunRef & { cursor: number }; output: RunState | Failure }
